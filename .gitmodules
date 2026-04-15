@@ -1,0 +1,3 @@
+[submodule "external/axsg"]
+	path = external/axsg
+	url = https://github.com/lextudio/XamlToCSharpGenerator
