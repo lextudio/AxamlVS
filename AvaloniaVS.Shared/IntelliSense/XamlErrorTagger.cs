@@ -77,6 +77,10 @@ namespace AvaloniaVS.IntelliSense
 
         public IEnumerable<ITagSpan<IErrorTag>> GetTags(NormalizedSnapshotSpanCollection spans)
         {
+            // Yield to the AXSG language server diagnostics when it is connected.
+            if (LanguageServerManager.IsConnected)
+                return Array.Empty<ITagSpan<IErrorTag>>();
+
             var result = GetErrorTag(spans);
 
             if (result is not null)
@@ -140,6 +144,10 @@ namespace AvaloniaVS.IntelliSense
 
         private void HandleErrorChanged(object sender, EventArgs e)
         {
+            // Yield to the AXSG language server diagnostics when it is connected.
+            if (LanguageServerManager.IsConnected)
+                return;
+
             var error = _process.Error;
             _tagSpan = default;
             if (error is not null)

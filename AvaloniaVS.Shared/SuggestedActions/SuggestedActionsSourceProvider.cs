@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.Text.Differencing;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.Utilities;
+using AvaloniaVS.Services;
 
 namespace AvaloniaVS.Shared.SuggestedActions
 {
@@ -17,15 +18,17 @@ namespace AvaloniaVS.Shared.SuggestedActions
         private readonly IDifferenceBufferFactoryService _diffBufferFactory;
         private readonly ITextBufferFactoryService _bufferFactory;
         private readonly ITextEditorFactoryService _textEditorFactoryService;
+        private readonly IAvaloniaVSSettings _settings;
 
         [ImportingConstructor]
         public SuggestedActionsSourceProvider([Import] IWpfDifferenceViewerFactoryService diffFactory, [Import] IDifferenceBufferFactoryService diffBufferFactory,
-            [Import] ITextBufferFactoryService bufferFactory, [Import] ITextEditorFactoryService textEditorFactoryService)
+            [Import] ITextBufferFactoryService bufferFactory, [Import] ITextEditorFactoryService textEditorFactoryService, [Import] IAvaloniaVSSettings settings)
         {
             _diffFactory = diffFactory;
             _diffBufferFactory = diffBufferFactory;
             _bufferFactory = bufferFactory;
             _textEditorFactoryService = textEditorFactoryService;
+            _settings = settings;
         }
 
         [Import(typeof(ITextStructureNavigatorSelectorService))]
@@ -37,6 +40,12 @@ namespace AvaloniaVS.Shared.SuggestedActions
             {
                 return null;
             }
+
+            if (_settings != null && _settings.UseLanguageServerForXaml && LanguageServerManager.IsConnected)
+            {
+                return null;
+            }
+
             return new SuggestedActionsSource(this, textView, textBuffer, _diffFactory, _diffBufferFactory,
                 _bufferFactory, _textEditorFactoryService);
         }

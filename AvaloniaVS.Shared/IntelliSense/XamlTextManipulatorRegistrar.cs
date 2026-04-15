@@ -27,6 +27,10 @@ namespace AvaloniaVS.IntelliSense
 
         private void TextBuffer_Changed(object sender, TextContentChangedEventArgs e)
         {
+            // Yield to the AXSG language server when it is connected.
+            if (AvaloniaVS.Services.LanguageServerManager.IsConnected)
+                return;
+
             if (_isChangingText)
             {
                 return;

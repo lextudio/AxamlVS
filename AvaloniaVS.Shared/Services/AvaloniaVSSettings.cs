@@ -23,6 +23,8 @@ namespace AvaloniaVS.Services
         private LogEventLevel _minimumLogVerbosity = LogEventLevel.Information;
         private string _zoomLevel;
         private bool _usageTracking;
+        private bool _useLanguageServerForXaml = true;
+        private bool _hasSeenLanguageServerWelcome = false;
 
         [ImportingConstructor]
         public AvaloniaVSSettings(SVsServiceProvider vsServiceProvider)
@@ -110,6 +112,32 @@ namespace AvaloniaVS.Services
             }
         }
 
+        public bool UseLanguageServerForXaml
+        {
+            get => _useLanguageServerForXaml;
+            set
+            {
+                if (_useLanguageServerForXaml != value)
+                {
+                    _useLanguageServerForXaml = value;
+                    RaisePropertyChanged();
+                }
+            }
+        }
+
+        public bool HasSeenLanguageServerWelcome
+        {
+            get => _hasSeenLanguageServerWelcome;
+            set
+            {
+                if (_hasSeenLanguageServerWelcome != value)
+                {
+                    _hasSeenLanguageServerWelcome = value;
+                    RaisePropertyChanged();
+                }
+            }
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         public void Load()
@@ -140,6 +168,14 @@ namespace AvaloniaVS.Services
                     SettingsKey,
                     nameof(UsageTracking),
                     true);
+                UseLanguageServerForXaml = _settings.GetBoolean(
+                    SettingsKey,
+                    nameof(UseLanguageServerForXaml),
+                    true);
+                HasSeenLanguageServerWelcome = _settings.GetBoolean(
+                    SettingsKey,
+                    nameof(HasSeenLanguageServerWelcome),
+                    false);
             }
             catch (Exception ex)
             {
@@ -162,6 +198,8 @@ namespace AvaloniaVS.Services
                 _settings.SetInt32(SettingsKey, nameof(MinimumLogVerbosity), (int)MinimumLogVerbosity);
                 _settings.SetString(SettingsKey, nameof(ZoomLevel), ZoomLevel);
                 _settings.SetBoolean(SettingsKey, nameof(UsageTracking), UsageTracking);
+                _settings.SetBoolean(SettingsKey, nameof(UseLanguageServerForXaml), UseLanguageServerForXaml);
+                _settings.SetBoolean(SettingsKey, nameof(HasSeenLanguageServerWelcome), HasSeenLanguageServerWelcome);
             }
             catch (Exception ex)
             {

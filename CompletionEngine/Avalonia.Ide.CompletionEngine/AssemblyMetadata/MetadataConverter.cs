@@ -67,7 +67,17 @@ public static class MetadataConverter
 
     public static MetadataType ConvertTypeInformation(ITypeInformation type)
     {
-        var mt = new MetadataType(type.Name)
+        try
+        {
+            ;
+        }
+        catch
+        {
+            // noop to allow the main try/catch below to report details
+        }
+        try
+        {
+        var mt = new MetadataType(type.Name ?? string.Empty)
         {
             FullName = type.FullName,
             AssemblyQualifiedName = type.AssemblyQualifiedName,
@@ -79,8 +89,18 @@ public static class MetadataConverter
             IsAbstract = type.IsAbstract,
         };
         if (mt.IsEnum)
-            mt.HintValues = type.EnumValues.ToArray();
+            mt.HintValues = (type.EnumValues ?? Array.Empty<string>()).ToArray();
         return mt;
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                Console.WriteLine($"[TEST-ERROR] ConvertTypeInformation failed for type: Name='{type?.Name}' FullName='{type?.FullName}' AssemblyQualifiedName='{type?.AssemblyQualifiedName}' IsEnum='{type?.IsEnum}'");
+            }
+            catch { }
+            throw;
+        }
     }
 
     private record AvaresInfo(
@@ -210,9 +230,9 @@ public static class MetadataConverter
             int level = 0;
             typepseudoclasses.Clear();
 
-            type.TemplateParts = (typeDef?.TemplateParts ??
-                Array.Empty<(ITypeInformation, string)>())
-                .Select(item => (Type: ConvertTypeInformation(item.Type), item.Name))
+            type.TemplateParts = (typeDef?.TemplateParts ?? Array.Empty<(ITypeInformation, string)>())
+                .Where(item => item.Type is not null)
+                .Select(item => (Type: ConvertTypeInformation(item.Type!), item.Name))
                 .ToList();
 
             while (typeDef != null)

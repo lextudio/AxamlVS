@@ -4,6 +4,7 @@ using AvaloniaVS.Models;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Utilities;
+using AvaloniaVS.Services;
 
 namespace AvaloniaVS.IntelliSense
 {
@@ -18,20 +19,26 @@ namespace AvaloniaVS.IntelliSense
     internal sealed class XamlTextViewCreationListener : IWpfTextViewCreationListener
     {
         private readonly IServiceProvider _serviceProvider;
+        private readonly IAvaloniaVSSettings _settings;
 
         [ImportingConstructor]
         public XamlTextViewCreationListener(
-            [Import(typeof(SVsServiceProvider))] IServiceProvider serviceProvider)
+            [Import(typeof(SVsServiceProvider))] IServiceProvider serviceProvider,
+            IAvaloniaVSSettings settings)
         {
             _serviceProvider = serviceProvider;
+            _settings = settings;
         }
 
         public void TextViewCreated(IWpfTextView textView)
-        {            
-            // If the buffer contains Avalonia XAML, register a completion handler on it.
+        {
+            // If the buffer contains Avalonia XAML, register a manipulator on it (unless LSP takes over).
             if (textView.TextBuffer.Properties.ContainsProperty(typeof(XamlBufferMetadata)))
             {
-                new XamlTextManipulatorRegistrar(textView);
+                if (!(_settings != null && _settings.UseLanguageServerForXaml && LanguageServerManager.IsConnected))
+                {
+                    new XamlTextManipulatorRegistrar(textView);
+                }
             }
         }
     }

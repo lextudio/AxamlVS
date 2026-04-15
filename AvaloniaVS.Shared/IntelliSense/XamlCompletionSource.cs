@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Linq;
 using AvaloniaVS.Models;
+using AvaloniaVS.Services;
 using AvaloniaVS.Shared.IntelliSense;
 using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.Language.Intellisense;
@@ -23,6 +24,10 @@ namespace AvaloniaVS.IntelliSense
 
         public void AugmentCompletionSession(ICompletionSession session, IList<CompletionSet> completionSets)
         {
+            // If the language server has connected since this source was created, yield to it.
+            if (LanguageServerManager.IsConnected)
+                return;
+
             if (_buffer.Properties.TryGetProperty<XamlBufferMetadata>(typeof(XamlBufferMetadata), out var metadata) &&
                 metadata.CompletionMetadata != null)
             {

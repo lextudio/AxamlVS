@@ -36,6 +36,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)ServiceProviderExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\AnalyticsService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\AvaloniaVSSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\AvaloniaXamlContentTypeDefinition.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\AxamlLanguageClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\LanguageServerManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\LanguageServerNotifier.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\EditorFactory.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\IAvaloniaVSSettings.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\IVsFindTarget3.cs" />

@@ -48,9 +48,26 @@ internal class DnlibMetadataProviderSession : IMetadataReaderSession
         }
         else
         {
-            // Reflection will throw error if project's DLL not found
-            TargetAssemblyName = System.Reflection.AssemblyName.GetAssemblyName(directoryPath[0]).ToString();
-            Assemblies = LoadAssemblies(_modCtx, directoryPath).Select(a => new AssemblyWrapper(a, this)).ToList();
+            // If the target assembly file is missing, avoid throwing from AssemblyName.GetAssemblyName
+            var first = directoryPath[0];
+            if (!File.Exists(first))
+            {
+                TargetAssemblyName = null;
+                Assemblies = Array.Empty<IAssemblyInformation>();
+            }
+            else
+            {
+                try
+                {
+                    TargetAssemblyName = System.Reflection.AssemblyName.GetAssemblyName(first).ToString();
+                    Assemblies = LoadAssemblies(_modCtx, directoryPath).Select(a => new AssemblyWrapper(a, this)).ToList();
+                }
+                catch
+                {
+                    TargetAssemblyName = null;
+                    Assemblies = Array.Empty<IAssemblyInformation>();
+                }
+            }
         }
     }
 

@@ -69,6 +69,10 @@ namespace AvaloniaVS.IntelliSense
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
+            // Yield to the AXSG language server when it is connected.
+            if (AvaloniaVS.Services.LanguageServerManager.IsConnected)
+                return _nextCommandHandler.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+
             // If we're in an automation function, move to the next command.
             if (VsShellUtilities.IsInAutomationFunction(_serviceProvider))
             {

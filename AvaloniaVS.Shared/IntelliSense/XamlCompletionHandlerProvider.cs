@@ -2,6 +2,7 @@
 using System.ComponentModel.Composition;
 using AvaloniaVS.Models;
 using AvaloniaVS.Shared.IntelliSense;
+using AvaloniaVS.Services;
 using Microsoft.VisualStudio.Editor;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Shell;
@@ -26,6 +27,7 @@ namespace AvaloniaVS.IntelliSense
         private readonly ICompletionBroker _completionBroker;
         private readonly ITextUndoHistoryRegistry _textUndoHistoryRegistry;
         private readonly CompletionEngineSource _completionEngineSource;
+        private readonly IAvaloniaVSSettings _settings;
 
         [ImportingConstructor]
         public XamlCompletionHandlerProvider(
@@ -33,13 +35,15 @@ namespace AvaloniaVS.IntelliSense
             IVsEditorAdaptersFactoryService adapterService,
             ICompletionBroker completionBroker,
             ITextUndoHistoryRegistry textUndoHistoryRegistry,
-            CompletionEngineSource completionEngineSource)
+            CompletionEngineSource completionEngineSource,
+            IAvaloniaVSSettings settings)
         {
             _serviceProvider = serviceProvider;
             _adapterService = adapterService;
             _completionBroker = completionBroker;
             _textUndoHistoryRegistry = textUndoHistoryRegistry;
             _completionEngineSource = completionEngineSource;
+            _settings = settings;
         }
 
         public void VsTextViewCreated(IVsTextView textViewAdapter)
@@ -49,21 +53,24 @@ namespace AvaloniaVS.IntelliSense
             // If the buffer contains Avalonia XAML, register a completion handler on it.
             if (textView.TextBuffer.Properties.ContainsProperty(typeof(XamlBufferMetadata)))
             {
-                textView.Properties.GetOrCreateSingletonProperty(
-                    () => new XamlCompletionCommandHandler(
-                        _serviceProvider,
-                        _completionBroker,
-                        textView,
-                        textViewAdapter,
-                        _completionEngineSource.CompletionEngine));
+                if (!(_settings != null && _settings.UseLanguageServerForXaml && LanguageServerManager.IsConnected))
+                {
+                    textView.Properties.GetOrCreateSingletonProperty(
+                        () => new XamlCompletionCommandHandler(
+                            _serviceProvider,
+                            _completionBroker,
+                            textView,
+                            textViewAdapter,
+                            _completionEngineSource.CompletionEngine));
 
-                textView.Properties.GetOrCreateSingletonProperty(
-                    () => new XamlPasteCommandHandler(
-                        _serviceProvider,
-                        textView,
-                        textViewAdapter,
-                        _textUndoHistoryRegistry,
-                        _completionEngineSource.CompletionEngine));
+                    textView.Properties.GetOrCreateSingletonProperty(
+                        () => new XamlPasteCommandHandler(
+                            _serviceProvider,
+                            textView,
+                            textViewAdapter,
+                            _textUndoHistoryRegistry,
+                            _completionEngineSource.CompletionEngine));
+                }
             }
         }
     }

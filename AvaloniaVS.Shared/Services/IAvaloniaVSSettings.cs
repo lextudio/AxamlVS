@@ -15,5 +15,7 @@ namespace AvaloniaVS.Services
         void Save();
         void Load();
         bool UsageTracking { get; set; }
+        bool UseLanguageServerForXaml { get; set; }
+        bool HasSeenLanguageServerWelcome { get; set; }
     }
 }

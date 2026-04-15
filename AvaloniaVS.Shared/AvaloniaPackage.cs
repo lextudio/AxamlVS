@@ -88,6 +88,9 @@ namespace AvaloniaVS
             var ans = new AnalyticsService(this.GetMefService<IAvaloniaVSSettings>(), dte, shell);
             await ans.TrackLaunchAsync();           
 
+            // Instantiate notifier so it can show a welcome/info message when AXSG LSP connects.
+            _ = new LanguageServerNotifier(this, this.GetMefService<IAvaloniaVSSettings>());
+
             Log.Logger.Information("Avalonia Package initialized");
         }
 

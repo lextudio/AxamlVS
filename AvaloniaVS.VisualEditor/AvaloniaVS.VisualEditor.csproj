@@ -100,6 +100,7 @@
     <PackageReference Include="Microsoft.VisualStudio.ProjectSystem">
       <Version>15.8.243</Version>
     </PackageReference>
+    <PackageReference Include="Microsoft.VisualStudio.LanguageServer.Client" Version="17.6.36389.148" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.4.33103.184" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="17.4.2119" />
     <PackageReference Include="Serilog">
@@ -152,4 +153,36 @@
   <Target Name="AfterBuild">
   </Target>
   -->
+  <!-- AXSG language server build & packaging. Adjust AxsgProject path if your submodule location differs. -->
+  <PropertyGroup>
+    <!-- Relative path to the AXSG language server project (submodule). -->
+    <AxsgProject>$(MSBuildProjectDirectory)\..\external\axsg\src\XamlToCSharpGenerator.LanguageServer\XamlToCSharpGenerator.LanguageServer.csproj</AxsgProject>
+    <!-- dotnet publish output directory (framework-dependent, all dependencies included). -->
+    <AxsgPublishDir>$(MSBuildProjectDirectory)\..\external\axsg\publish\$(Configuration)</AxsgPublishDir>
+  </PropertyGroup>
+
+  <Target Name="BuildAxsgServer" BeforeTargets="Build;GetVsixSourceItems" Condition="Exists('$(AxsgProject)')">
+    <Message Text="Publishing AXSG language server (framework-dependent): $(AxsgProject)" Importance="high" />
+    <!-- Publish produces runtimeconfig.json, deps.json, and all dependency DLLs alongside the exe. -->
+    <Exec Command="dotnet publish &quot;$(AxsgProject)&quot; -c $(Configuration) --no-self-contained -o &quot;$(AxsgPublishDir)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
+
+    <!-- Glob the full publish output (recursive) so runtimeconfig.json, deps.json,
+         dependency DLLs, runtimes/, and localization folders are all included. -->
+    <ItemGroup>
+      <AxsgPublishedFiles Include="$(AxsgPublishDir)\**\*" />
+    </ItemGroup>
+
+    <!-- Add all published files to the VSIX payload preserving subdirectory structure. -->
+    <ItemGroup>
+      <VSIXSourceItem Include="@(AxsgPublishedFiles)">
+        <VSIXSubPath>LanguageServer\%(RecursiveDir)</VSIXSubPath>
+      </VSIXSourceItem>
+    </ItemGroup>
+
+    <!-- Copy to the project output dir for F5 debugging (ActivateAsync looks in assemblyDir\LanguageServer\). -->
+    <MakeDir Directories="$(OutputPath)LanguageServer" />
+    <Copy SourceFiles="@(AxsgPublishedFiles)"
+          DestinationFolder="$(OutputPath)LanguageServer\%(RecursiveDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

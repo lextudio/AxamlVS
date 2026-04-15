@@ -26,6 +26,8 @@
         <RowDefinition Height="Auto" />
         <RowDefinition Height="10" />
         <RowDefinition Height="Auto" />
+        <RowDefinition Height="10" />
+        <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" MinWidth="150" />
@@ -86,6 +88,17 @@
                 Grid.Column="2"
                 VerticalAlignment="Center"
                 IsChecked="{Binding UsageTracking, Mode=TwoWay}">
+        Enabled
+      </CheckBox>
+
+      <TextBlock Text="Use AXSG Language Server:"
+                 Grid.Row="10"
+                 Grid.Column="0"
+                 VerticalAlignment="Top" />
+      <CheckBox Grid.Row="10"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                IsChecked="{Binding UseLanguageServerForXaml, Mode=TwoWay}">
         Enabled
       </CheckBox>
     </Grid>

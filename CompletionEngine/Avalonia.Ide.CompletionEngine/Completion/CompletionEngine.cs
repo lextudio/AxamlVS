@@ -81,7 +81,7 @@ public class CompletionEngine
             prefix ??= "";
 
             var e = _types
-                .Where(t => t.Value.IsXamlDirective == xamlDirectiveOnly && t.Key.Contains(prefix, StringComparison.OrdinalIgnoreCase))
+                .Where(t => t.Value.IsXamlDirective == xamlDirectiveOnly && t.Key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 .Where(x => !x.Key.Equals("ControlTemplateResult") && !x.Key.Equals("DataTemplateExtensions"));
             if (withAttachedPropertiesOrEventsOnly)
                 e = e.Where(t => t.Value.HasAttachedProperties || t.Value.HasAttachedEvents);
@@ -355,6 +355,33 @@ public class CompletionEngine
                         completions.AddRange(
                             Helper.FilterTypeNames(attributeName, withAttachedPropertiesOrEventsOnly: true)
                                 .Select(v => new Completion(v, v + ".", v, CompletionKind.Class)));
+                    }
+                    // Also suggest type names (classes) that match the attribute prefix so users can
+                    // quickly switch to typing element/class names even when in attribute position.
+                    {
+                        var matches = Helper.FilterTypes(attributeName).ToList();
+                        // Also include types that match by their simple name even when they are stored
+                        // in the metadata map with a namespace prefix (e.g. "local:SelectableTextBlock").
+                        var allNameMatches = Helper.FilterTypes(null)
+                            .Where(kvp => kvp.Value.Name.StartsWith(attributeName ?? "", StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+                        foreach (var kvp in allNameMatches)
+                        {
+                            if (!matches.Any(m => string.Equals(m.Value.FullName, kvp.Value.FullName, StringComparison.OrdinalIgnoreCase)))
+                                matches.Add(kvp);
+                        }
+
+                        foreach (var kvp in matches)
+                        {
+                            try
+                            {
+                                Console.WriteLine($"[TEST-DEBUG] AttrFilter match: Key='{kvp.Key}' FullName='{kvp.Value.FullName}' IsAvaloniaObjectType={kvp.Value.IsAvaloniaObjectType} HasAttachedProperties={kvp.Value.HasAttachedProperties} IsXamlDirective={kvp.Value.IsXamlDirective}");
+                            }
+                            catch { }
+                        }
+
+                        var filtered = matches.Where(kvp => kvp.Value.IsAvaloniaObjectType || kvp.Value.HasAttachedProperties);
+                        completions.AddRange(filtered.Select(kvp => new Completion(kvp.Key, kvp.Key + ".", kvp.Key, CompletionKind.Class)));
                     }
                 }
             }

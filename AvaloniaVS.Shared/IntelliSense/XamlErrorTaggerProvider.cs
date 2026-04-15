@@ -15,18 +15,26 @@ namespace AvaloniaVS.IntelliSense
     {
         private readonly ITextStructureNavigatorSelectorService _navigatorProvider;
         private readonly ITableManagerProvider _tableManagerProvider;
+        private readonly IAvaloniaVSSettings _settings;
 
         [ImportingConstructor]
         public XamlErrorTaggerProvider(
             ITextStructureNavigatorSelectorService navigatorProvider,
-            ITableManagerProvider tableManagerProvider)
+            ITableManagerProvider tableManagerProvider,
+            IAvaloniaVSSettings settings)
         {
             _navigatorProvider = navigatorProvider;
             _tableManagerProvider = tableManagerProvider;
+            _settings = settings;
         }
 
         public ITagger<T> CreateTagger<T>(ITextBuffer buffer) where T : ITag
         {
+            if (_settings != null && _settings.UseLanguageServerForXaml && LanguageServerManager.IsConnected)
+            {
+                return null;
+            }
+
             if (buffer.Properties.TryGetProperty<XamlErrorTagger>(
                 typeof(XamlErrorTagger),
                 out var existing))
